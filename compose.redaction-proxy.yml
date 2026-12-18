@@ -1,0 +1,35 @@
+# Drop-in Docker Compose sidecar for self-hosted LLM apps (Open WebUI, LibreChat, AnythingLLM).
+# Publishes NO host ports: expose only on an internal Docker network shared with your chat UI.
+
+services:
+  redaction-proxy:
+    image: llm-redaction-proxy:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: llm-redaction-proxy
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    environment:
+      PORT: "8080"
+      HOST: "0.0.0.0"
+      PROXY_MODEL_ID: ${PROXY_MODEL_ID:-gemini-2.0-flash}
+      PROTECTED_TERMS_FILE: /data/protected_terms.txt
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      AUDIT_LOG_PATH: /var/log/redaction/audit.log
+    volumes:
+      - ./protected_terms.txt:/data/protected_terms.txt:ro
+      - ./logs:/var/log/redaction
+    networks:
+      - llm-internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+networks:
+  llm-internal:
+    driver: bridge

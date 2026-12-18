@@ -1,0 +1,22 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install --upgrade pip && pip install -r requirements-dev.txt
+      - name: Pytest
+        env:
+          GEMINI_API_KEY: test-not-a-real-key
+          PROTECTED_TERMS_FILE: protected_terms.example.txt
+        run: pytest

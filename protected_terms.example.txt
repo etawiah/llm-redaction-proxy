@@ -1,0 +1,6 @@
+# Example protected names or project terms (one entry per line).
+# Copy to protected_terms.txt (chmod 600) and replace with your own entries.
+# Never commit real personal identifiers.
+Alex Example
+Jordan Sample
+Riley Demonstration
